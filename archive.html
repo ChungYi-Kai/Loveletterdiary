@@ -1,90 +1,347 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <title>過往情書</title>
-     <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #ffe6f0;
-      font-family: "Helvetica Neue", sans-serif;
-      color: #d6336c;
-      text-align: center;
-      overflow-x: hidden;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>過往情書 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-deep: #d6336c;
+    --pink-soft: #ff99c8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 16px 64px;
+    background: linear-gradient(180deg, #ffe6f0 0%, #ffd6e8 55%, #ffe9f3 100%);
+    background-attachment: fixed;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", sans-serif;
+    color: var(--pink-deep);
+    text-align: center;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
 
-    h1 {
-      margin-top: 60px;
-      font-size: 2.5em;
-    }
+  /* ---------- 毛絨立體搖擺標題 ---------- */
+  .title-wrap { position: relative; margin-top: 54px; }
+  h1.fluffy {
+    font-family: "Baloo 2", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: clamp(2rem, 8vw, 3rem);
+    margin: 0;
+    color: #ff5c9e;
+    letter-spacing: .04em;
+    display: inline-block;
+    animation: sway 3.2s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+    text-shadow:
+      0 2px 0 #fff,
+      0 4px 0 #ffc2da,
+      0 7px 0 #ff9ec6,
+      0 10px 0 #f783ac,
+      0 14px 18px rgba(214, 51, 108, .35);
+  }
+  @keyframes sway {
+    from { transform: rotate(-2deg) translateY(0); }
+    to   { transform: rotate(2deg) translateY(-4px); }
+  }
+  .subtitle {
+    margin: 10px 0 0;
+    font-family: "Baloo 2", sans-serif;
+    font-size: .95em;
+    letter-spacing: .35em;
+    color: #e7548a;
+    opacity: .85;
+  }
+  .sparkle {
+    position: absolute;
+    color: #ffd166;
+    text-shadow: 0 0 10px #ffd166, 0 0 18px #ffdf8e;
+    animation: twinkle 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .25; transform: scale(.7) rotate(0deg); }
+    50%      { opacity: 1;  transform: scale(1.15) rotate(20deg); }
+  }
 
-    .love-letter {
-      background: #fff0f5;
-      padding: 20px;
-      border-radius: 12px;
-      max-width: 600px;
-      margin: 30px auto;
-      box-shadow: 0 0 10px rgba(255, 182, 193, 0.4);
-    }
+  /* ---------- 按鈕 / 日期查找 ---------- */
+  .btn {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 11px 24px;
+    background: var(--pink-soft);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 1em;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(255, 153, 200, .5);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 153, 200, .55); }
+  .btn.secondary { background: #fff; color: var(--pink-deep); border: 1.5px solid #ffb3cd; box-shadow: none; }
+  .btn.small { margin-top: 0; padding: 8px 18px; font-size: .9em; }
+  .date-search {
+    max-width: 600px;
+    margin: 28px auto 0;
+    background: rgba(255, 255, 255, .65);
+    border: 1.5px dashed #ffb3cd;
+    border-radius: 16px;
+    padding: 18px 16px 20px;
+  }
+  .date-search h3 { margin: 0 0 12px; font-size: 1.05em; }
+  .date-search input[type="date"] {
+    font-family: inherit;
+    font-size: 1em;
+    color: var(--pink-deep);
+    border: 1.5px solid #ffb3cd;
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: #fff;
+    outline: none;
+  }
+  .date-search input[type="date"]:focus { border-color: var(--pink-soft); box-shadow: 0 0 0 3px rgba(255, 153, 200, .25); }
+  .date-search .btn { margin-top: 0; margin-left: 8px; }
 
-    a {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 10px 20px;
-      background: #ff99c8;
-      color: white;
-      border-radius: 25px;
-      text-decoration: none;
-      font-weight: bold;
-    }
+  /* ---------- 信紙（點開的信） ---------- */
+  .letter-wrap {
+    max-width: 600px;
+    margin: 22px auto 0;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-12px) scale(.98);
+    overflow: hidden;
+    transition: max-height .7s ease, opacity .5s ease, transform .5s ease;
+  }
+  .letter-wrap.open { max-height: 900px; opacity: 1; transform: translateY(0) scale(1); }
+  .letter-paper {
+    position: relative;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 30px, rgba(255, 153, 200, .14) 30px 31px),
+      #fffdf6;
+    border: 1px solid #f3c6da;
+    border-radius: 14px;
+    padding: 34px 26px 26px;
+    box-shadow: 0 10px 28px rgba(214, 51, 108, .18);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.9;
+  }
+  .letter-paper h2 { text-align: center; margin: 0 0 8px; font-size: 1.25em; color: #d6336c; }
+  .letter-paper p { margin: .6em 0; }
+  .letter-paper .close-tip { text-align: center; font-size: .8em; color: #d6336c; opacity: .6; margin-top: 14px; }
+  .px {
+    position: absolute;
+    width: 22px; height: 22px;
+    animation: px-float 3.4s ease-in-out infinite;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(214, 51, 108, .25));
+  }
+  @keyframes px-float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-7px) rotate(5deg); }
+  }
 
-    /* 飄落愛心 */
-    .heart {
-      position: fixed;
-      top: -10px;
-      color: #ff6699;
-      font-size: 20px;
-      animation: fall 5s linear infinite;
-    }
+  /* ---------- 信件列表 ---------- */
+  .archive { max-width: 640px; margin: 26px auto 0; text-align: left; }
+  .month-title {
+    margin: 26px 4px 10px;
+    font-size: 1.05em;
+    color: #c2185b;
+    border-bottom: 2px dotted #ffb3cd;
+    padding-bottom: 6px;
+  }
+  .letter-grid {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .letter-card {
+    background: rgba(255, 255, 255, .8);
+    border: 1.5px solid #ffd0e2;
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 3px 10px rgba(214, 51, 108, .1);
+  }
+  .letter-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(214, 51, 108, .18); }
+  .letter-card .env-icon { font-size: 1.6em; display: block; margin-bottom: 4px; }
+  .letter-card .date { font-weight: bold; font-size: .95em; }
+  .letter-card .weekday { font-size: .8em; opacity: .65; }
+  .loading, .empty { text-align: center; opacity: .75; margin-top: 30px; }
 
-    @keyframes fall {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(100vh) rotate(360deg);
-        opacity: 0;
-      }
-    }
-  </style>
+  /* ---------- 飄落愛心 ---------- */
+  .heart {
+    position: fixed;
+    top: -30px;
+    color: #ff6699;
+    z-index: 0;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(320deg); opacity: 0; }
+  }
+  .title-wrap, .date-search, .letter-wrap, .archive, .btn { position: relative; z-index: 1; }
+</style>
 </head>
 <body>
-  <h1>給寶寶的情書</h1>
-  <ul id="letter-list"></ul>
-  <a href="index.html">~回到今天的情書~</a>
 
-  <script>
-    async function fetchLetterList() {
+  <!-- 像素愛心 / 星星模板 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="px-heart" viewBox="0 0 7 6" shape-rendering="crispEdges">
+        <path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v1H0zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z" />
+      </symbol>
+      <symbol id="px-star" viewBox="0 0 7 7" shape-rendering="crispEdges">
+        <path d="M3 0h1v1H3zM3 1h1v1H3zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM0 6h1v1H0zM6 6h1v1H6z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="title-wrap">
+    <span class="sparkle" style="left:12%; top:6px; font-size:18px; animation-delay:.2s">✦</span>
+    <span class="sparkle" style="right:14%; top:0; font-size:14px; animation-delay:.9s">✦</span>
+    <span class="sparkle" style="left:20%; bottom:-6px; font-size:12px; animation-delay:1.3s">✧</span>
+    <span class="sparkle" style="right:22%; bottom:2px; font-size:16px; animation-delay:.5s">✦</span>
+    <h1 class="fluffy">給寶寶的情書</h1>
+    <p class="subtitle">ALL THE LETTERS</p>
+  </div>
+
+  <!-- 按日期查找 -->
+  <div class="date-search">
+    <h3>📅 按日期查找</h3>
+    <input type="date" id="date-input" />
+    <button class="btn" id="date-btn">找這天的信</button>
+  </div>
+
+  <!-- 點開的信 -->
+  <div class="letter-wrap" id="letter-wrap">
+    <div class="letter-paper" id="letter-paper" title="點一下合起來">
+      <svg class="px" style="left:10px; top:12px; fill:#ff6b9d; animation-delay:.1s"><use href="#px-heart" /></svg>
+      <svg class="px" style="right:12px; top:20px; width:18px; height:18px; fill:#ffd166; animation-delay:.7s"><use href="#px-star" /></svg>
+      <svg class="px" style="left:16px; bottom:46px; width:18px; height:18px; fill:#b388ff; animation-delay:1.2s"><use href="#px-star" /></svg>
+      <svg class="px" style="right:14px; bottom:60px; fill:#ff9f43; animation-delay:.4s"><use href="#px-heart" /></svg>
+      <svg class="px" style="left:46%; top:6px; width:16px; height:16px; fill:#6fcf97; animation-delay:1.6s"><use href="#px-heart" /></svg>
+      <svg class="px" style="right:38%; bottom:8px; width:16px; height:16px; fill:#6ec6ff; animation-delay:.9s"><use href="#px-star" /></svg>
+      <div id="letter-content"></div>
+      <p class="close-tip">點一下信紙可以合起來 ♡</p>
+    </div>
+  </div>
+
+  <!-- 信件列表 -->
+  <div class="archive" id="archive">
+    <p class="loading" id="loading">載入信件中… 💌</p>
+  </div>
+
+  <div>
+    <a class="btn secondary" href="index.html">~ 回到今天的情書 ~</a>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const wrap = $('letter-wrap'), paper = $('letter-paper'), content = $('letter-content'),
+        archive = $('archive'), dateInput = $('date-input');
+
+  function todayStr(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function openLetter(dateStr) {
+    content.innerHTML = '<p>載入中… 💌</p>';
+    wrap.classList.add('open');
+    fetch(`letters/${dateStr}.html`)
+      .then(res => { if (!res.ok) throw new Error('Not found'); return res.text(); })
+      .then(html => { content.innerHTML = html; })
+      .catch(() => {
+        content.innerHTML = `<h2>${dateStr} 的情書</h2><p>這天還暫時沒有情書喔 💌</p>`;
+      });
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  paper.addEventListener('click', () => wrap.classList.remove('open'));
+
+  $('date-btn').addEventListener('click', () => {
+    const v = dateInput.value;
+    if (!v) return;
+    openLetter(v);
+  });
+
+  // 讀取信件清單：最新在前，按月分組
+  async function fetchLetterList() {
+    try {
       const response = await fetch('https://api.github.com/repos/ChungYi-Kai/Loveletterdiary/contents/letters');
       const data = await response.json();
-
-      const list = document.getElementById('letter-list');
-      data
-        .filter(file => file.name.endsWith('.html'))
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .forEach(file => {
+      const files = data
+        .filter(f => f.name.endsWith('.html'))
+        .map(f => f.name.replace('.html', ''))
+        .sort((a, b) => b.localeCompare(a)); // 新到舊
+      archive.innerHTML = '';
+      if (!files.length) {
+        archive.innerHTML = '<p class="empty">還沒有任何情書喔 💌</p>';
+        return;
+      }
+      const groups = {};
+      files.forEach(d => {
+        const key = d.slice(0, 7); // YYYY-MM
+        (groups[key] = groups[key] || []).push(d);
+      });
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      Object.keys(groups).sort((a, b) => b.localeCompare(a)).forEach(month => {
+        const h = document.createElement('h2');
+        h.className = 'month-title';
+        h.textContent = `💌 ${month}`;
+        archive.appendChild(h);
+        const ul = document.createElement('ul');
+        ul.className = 'letter-grid';
+        groups[month].forEach(dateStr => {
           const li = document.createElement('li');
-          const link = document.createElement('a');
-          link.href = `letters/${file.name}`;
-          link.textContent = file.name.replace('.html', '');
-          li.appendChild(link);
-          list.appendChild(li);
+          li.className = 'letter-card';
+          const d = new Date(dateStr + 'T12:00:00');
+          li.innerHTML = `<span class="env-icon">💌</span><span class="date">${dateStr}</span><br><span class="weekday">星期${weekdays[d.getDay()]}</span>`;
+          li.addEventListener('click', () => openLetter(dateStr));
+          ul.appendChild(li);
         });
+        archive.appendChild(ul);
+      });
+    } catch (e) {
+      archive.innerHTML = '<p class="empty">載入失敗，檢查一下網路再試一次喔 💌</p>';
     }
+  }
 
-    fetchLetterList();
-  </script>
+  // 飄落愛心
+  function spawnHeart() {
+    if (document.querySelectorAll('.heart').length > 14) return;
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = Math.random() > .5 ? '♥' : '💗';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 14) + 'px';
+    h.style.color = ['#ff6699', '#ff99c8', '#f783ac'][Math.floor(Math.random() * 3)];
+    h.style.animationDuration = (6 + Math.random() * 4) + 's';
+    document.body.appendChild(h);
+    h.addEventListener('animationend', () => h.remove());
+  }
+  setInterval(spawnHeart, 1100);
+  spawnHeart();
+
+  // 初始化
+  const today = todayStr();
+  dateInput.value = today;
+  dateInput.max = today;
+  fetchLetterList();
+</script>
 </body>
 </html>

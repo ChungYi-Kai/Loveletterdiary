@@ -1,92 +1,390 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <title>Love Letter Diary</title>
-     <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #ffe6f0;
-      font-family: "Helvetica Neue", sans-serif;
-      color: #d6336c;
-      text-align: center;
-      overflow-x: hidden;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Love Letter Diary 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-bg: #ffe6f0;
+    --pink-deep: #d6336c;
+    --pink-soft: #ff99c8;
+    --kraft: #f3e2b8;
+    --kraft-dark: #e6d29a;
+    --wax: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 16px 64px;
+    background: linear-gradient(180deg, #ffe6f0 0%, #ffd6e8 55%, #ffe9f3 100%);
+    background-attachment: fixed;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", sans-serif;
+    color: var(--pink-deep);
+    text-align: center;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
 
-    h1 {
-      margin-top: 60px;
-      font-size: 2.5em;
-    }
+  /* ---------- 毛絨立體搖擺標題 ---------- */
+  .title-wrap { position: relative; margin-top: 54px; }
+  h1.fluffy {
+    font-family: "Baloo 2", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: clamp(2rem, 8vw, 3rem);
+    margin: 0;
+    color: #ff5c9e;
+    letter-spacing: .04em;
+    display: inline-block;
+    animation: sway 3.2s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+    text-shadow:
+      0 2px 0 #fff,
+      0 4px 0 #ffc2da,
+      0 7px 0 #ff9ec6,
+      0 10px 0 #f783ac,
+      0 14px 18px rgba(214, 51, 108, .35);
+  }
+  @keyframes sway {
+    from { transform: rotate(-2deg) translateY(0); }
+    to   { transform: rotate(2deg) translateY(-4px); }
+  }
+  .subtitle {
+    margin: 10px 0 0;
+    font-family: "Baloo 2", sans-serif;
+    font-size: .95em;
+    letter-spacing: .35em;
+    color: #e7548a;
+    opacity: .85;
+  }
+  .sparkle {
+    position: absolute;
+    color: #ffd166;
+    text-shadow: 0 0 10px #ffd166, 0 0 18px #ffdf8e;
+    animation: twinkle 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .25; transform: scale(.7) rotate(0deg); }
+    50%      { opacity: 1;  transform: scale(1.15) rotate(20deg); }
+  }
 
-    .love-letter {
-      background: #fff0f5;
-      padding: 20px;
-      border-radius: 12px;
-      max-width: 600px;
-      margin: 30px auto;
-      box-shadow: 0 0 10px rgba(255, 182, 193, 0.4);
-    }
+  .today-line { margin: 26px 0 0; font-size: .95em; color: #c2185b; opacity: .8; }
 
-    a {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 10px 20px;
-      background: #ff99c8;
-      color: white;
-      border-radius: 25px;
-      text-decoration: none;
-      font-weight: bold;
-    }
+  /* ---------- 牛皮紙信封 ---------- */
+  .envelope-stage { perspective: 900px; margin-top: 26px; }
+  .envelope {
+    position: relative;
+    width: min(340px, 86vw);
+    height: 216px;
+    margin: 0 auto;
+    cursor: pointer;
+    animation: bob 3.6s ease-in-out infinite;
+    filter: drop-shadow(0 14px 18px rgba(214, 51, 108, .25));
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  .env-back {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(190, 160, 90, .06) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, #f6e8c4, var(--kraft));
+    border-radius: 10px;
+    border: 1px solid #ddc48d;
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 56%;
+    background: linear-gradient(180deg, #f9edca, var(--kraft-dark));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .55s ease;
+    z-index: 3;
+    border-bottom: 1px solid #ddc48d;
+  }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .env-front {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+    background: linear-gradient(180deg, #f8ecc9, #efdcae);
+    clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+    z-index: 2;
+    border-radius: 0 0 10px 10px;
+  }
+  /* 紅色火漆印 */
+  .wax-seal {
+    position: absolute;
+    left: 50%; top: 78%;
+    transform: translate(-50%, -50%);
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ef6a55, var(--wax) 55%, #8e1f16 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, .45),
+      inset 0 -3px 6px rgba(0, 0, 0, .35),
+      0 4px 10px rgba(0, 0, 0, .3);
+    display: flex; align-items: center; justify-content: center;
+    color: #ffe3e0;
+    font-size: 26px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    z-index: 4;
+    animation: seal-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes seal-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50%      { transform: translate(-50%, -50%) scale(1.07); }
+  }
+  .envelope.open .wax-seal { animation: none; opacity: .9; }
+  .hint {
+    margin-top: 14px;
+    font-size: .9em;
+    color: #c2185b;
+    animation: hint-bounce 1.8s ease-in-out infinite;
+  }
+  @keyframes hint-bounce {
+    0%, 100% { transform: translateY(0); opacity: .75; }
+    50%      { transform: translateY(-4px); opacity: 1; }
+  }
 
-    /* 飄落愛心 */
-    .heart {
-      position: fixed;
-      top: -10px;
-      color: #ff6699;
-      font-size: 20px;
-      animation: fall 5s linear infinite;
-    }
+  /* ---------- 信紙 ---------- */
+  .letter-wrap {
+    max-width: 600px;
+    margin: -6px auto 0;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-18px) scale(.98);
+    overflow: hidden;
+    transition: max-height .7s ease, opacity .5s ease, transform .5s ease;
+  }
+  .letter-wrap.open {
+    max-height: 900px;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .letter-paper {
+    position: relative;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 30px, rgba(255, 153, 200, .14) 30px 31px),
+      #fffdf6;
+    border: 1px solid #f3c6da;
+    border-radius: 14px;
+    padding: 34px 26px 26px;
+    box-shadow: 0 10px 28px rgba(214, 51, 108, .18);
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.9;
+  }
+  .letter-paper h2 { text-align: center; margin: 0 0 8px; font-size: 1.25em; color: #d6336c; }
+  .letter-paper p { margin: .6em 0; }
+  .letter-paper .close-tip { text-align: center; font-size: .8em; color: #d6336c; opacity: .6; margin-top: 14px; }
+  .px {
+    position: absolute;
+    width: 22px; height: 22px;
+    animation: px-float 3.4s ease-in-out infinite;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(214, 51, 108, .25));
+  }
+  @keyframes px-float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-7px) rotate(5deg); }
+  }
 
-    @keyframes fall {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(100vh) rotate(360deg);
-        opacity: 0;
-      }
-    }
-  </style>
+  /* ---------- 按鈕 / 日期查找 ---------- */
+  .btn {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 11px 24px;
+    background: var(--pink-soft);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-size: 1em;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(255, 153, 200, .5);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 153, 200, .55); }
+  .btn.secondary { background: #fff; color: var(--pink-deep); border: 1.5px solid #ffb3cd; box-shadow: none; }
+  .date-search {
+    max-width: 600px;
+    margin: 30px auto 0;
+    background: rgba(255, 255, 255, .65);
+    border: 1.5px dashed #ffb3cd;
+    border-radius: 16px;
+    padding: 18px 16px 20px;
+  }
+  .date-search h3 { margin: 0 0 12px; font-size: 1.05em; }
+  .date-search input[type="date"] {
+    font-family: inherit;
+    font-size: 1em;
+    color: var(--pink-deep);
+    border: 1.5px solid #ffb3cd;
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: #fff;
+    outline: none;
+  }
+  .date-search input[type="date"]:focus { border-color: var(--pink-soft); box-shadow: 0 0 0 3px rgba(255, 153, 200, .25); }
+  .date-search .btn { margin-top: 0; margin-left: 8px; }
+  .viewing { margin: 12px 0 0; font-size: .85em; color: #c2185b; opacity: .75; }
+
+  /* ---------- 飄落愛心 ---------- */
+  .heart {
+    position: fixed;
+    top: -30px;
+    color: #ff6699;
+    z-index: 0;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(320deg); opacity: 0; }
+  }
+  .title-wrap, .envelope-stage, .letter-wrap, .date-search, .btn { position: relative; z-index: 1; }
+</style>
 </head>
 <body>
-  <h1>給我最愛的寶寶</h1>
-  <div id="today-letter">
-    <!-- 這裡會自動加載今天的情書 -->
+
+  <!-- 像素愛心 / 星星模板 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="px-heart" viewBox="0 0 7 6" shape-rendering="crispEdges">
+        <path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v1H0zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z" />
+      </symbol>
+      <symbol id="px-star" viewBox="0 0 7 7" shape-rendering="crispEdges">
+        <path d="M3 0h1v1H3zM3 1h1v1H3zM0 2h7v1H0zM1 3h5v1H1zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM0 6h1v1H0zM6 6h1v1H6z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="title-wrap">
+    <span class="sparkle" style="left:12%; top:6px; font-size:18px; animation-delay:.2s">✦</span>
+    <span class="sparkle" style="right:14%; top:0; font-size:14px; animation-delay:.9s">✦</span>
+    <span class="sparkle" style="left:20%; bottom:-6px; font-size:12px; animation-delay:1.3s">✧</span>
+    <span class="sparkle" style="right:22%; bottom:2px; font-size:16px; animation-delay:.5s">✦</span>
+    <h1 class="fluffy">給我最愛的寶寶</h1>
+    <p class="subtitle">LOVE LETTER DIARY</p>
   </div>
-  <br />
-  <a href="archive.html">查看過往情書</a>
 
-  <script>
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}-${mm}-${dd}`;
-    const url = `letters/${dateStr}.html`;
+  <p class="today-line" id="today-line"></p>
 
-    fetch(url)
-      .then(res => {
-        if (!res.ok) throw new Error('Not found');
-        return res.text();
-      })
-      .then(html => {
-        document.getElementById('today-letter').innerHTML = html;
-      })
-      .catch(err => {
-        document.getElementById('today-letter').innerHTML = `<p>今天還暫時沒有情書喔 💌</p>`;
+  <!-- 牛皮紙信封 + 火漆印 -->
+  <div class="envelope-stage">
+    <div class="envelope" id="envelope" title="點一下打開信">
+      <div class="env-back"></div>
+      <div class="env-flap">
+        <div class="wax-seal">♥</div>
+      </div>
+      <div class="env-front"></div>
+    </div>
+    <p class="hint" id="hint">👆 點一下信封，打開今天的信</p>
+  </div>
+
+  <!-- 信紙 -->
+  <div class="letter-wrap" id="letter-wrap">
+    <div class="letter-paper" id="letter-paper" title="點一下合起來">
+      <svg class="px" style="left:10px; top:12px; fill:#ff6b9d; animation-delay:.1s"><use href="#px-heart" /></svg>
+      <svg class="px" style="right:12px; top:20px; width:18px; height:18px; fill:#ffd166; animation-delay:.7s"><use href="#px-star" /></svg>
+      <svg class="px" style="left:16px; bottom:46px; width:18px; height:18px; fill:#b388ff; animation-delay:1.2s"><use href="#px-star" /></svg>
+      <svg class="px" style="right:14px; bottom:60px; fill:#ff9f43; animation-delay:.4s"><use href="#px-heart" /></svg>
+      <svg class="px" style="left:46%; top:6px; width:16px; height:16px; fill:#6fcf97; animation-delay:1.6s"><use href="#px-heart" /></svg>
+      <svg class="px" style="right:38%; bottom:8px; width:16px; height:16px; fill:#6ec6ff; animation-delay:.9s"><use href="#px-star" /></svg>
+      <div id="letter-content"><p>載入中… 💌</p></div>
+      <p class="close-tip">點一下信紙可以合起來 ♡</p>
+    </div>
+  </div>
+
+  <div>
+    <button class="btn" id="toggle-btn">💌 打開今天的信</button>
+    <a class="btn secondary" href="archive.html">查看過往情書</a>
+  </div>
+
+  <!-- 按日期查找 -->
+  <div class="date-search">
+    <h3>📅 按日期查找</h3>
+    <input type="date" id="date-input" />
+    <button class="btn" id="date-btn">找這天的信</button>
+    <p class="viewing" id="viewing"></p>
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const envelope = $('envelope'), wrap = $('letter-wrap'), paper = $('letter-paper'),
+        content = $('letter-content'), hint = $('hint'), btn = $('toggle-btn'),
+        dateInput = $('date-input'), viewing = $('viewing');
+
+  function todayStr(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  let currentDate = todayStr();
+  let isOpen = false;
+
+  function setOpen(open) {
+    isOpen = open;
+    envelope.classList.toggle('open', open);
+    wrap.classList.toggle('open', open);
+    btn.textContent = open ? '💌 合起來' : '💌 打開今天的信';
+    hint.textContent = open ? '信打開囉 ♡ 再點一下可以合起來' : '👆 點一下信封，打開今天的信';
+  }
+
+  function loadLetter(dateStr) {
+    currentDate = dateStr;
+    viewing.textContent = `正在看：${dateStr} 的信`;
+    content.innerHTML = '<p>載入中… 💌</p>';
+    fetch(`letters/${dateStr}.html`)
+      .then(res => { if (!res.ok) throw new Error('Not found'); return res.text(); })
+      .then(html => { content.innerHTML = html; })
+      .catch(() => {
+        content.innerHTML = `<h2>${dateStr} 的情書</h2><p>這天還暫時沒有情書喔 💌</p><p>可能是 Kai 還在寫，或者那天還沒開始寫信。</p>`;
       });
-  </script>
+  }
+
+  envelope.addEventListener('click', () => setOpen(!isOpen));
+  paper.addEventListener('click', () => setOpen(false));
+  btn.addEventListener('click', () => {
+    if (!isOpen && currentDate !== todayStr()) loadLetter(todayStr());
+    setOpen(!isOpen);
+  });
+
+  $('date-btn').addEventListener('click', () => {
+    const v = dateInput.value;
+    if (!v) { viewing.textContent = '請先選一個日期 ♡'; return; }
+    loadLetter(v);
+    setOpen(true);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // 飄落愛心
+  function spawnHeart() {
+    const hearts = document.querySelectorAll('.heart').length;
+    if (hearts > 14) return;
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = Math.random() > .5 ? '♥' : '💗';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 14) + 'px';
+    h.style.color = ['#ff6699', '#ff99c8', '#f783ac'][Math.floor(Math.random() * 3)];
+    h.style.animationDuration = (6 + Math.random() * 4) + 's';
+    document.body.appendChild(h);
+    h.addEventListener('animationend', () => h.remove());
+  }
+  setInterval(spawnHeart, 1100);
+  spawnHeart();
+
+  // 初始化
+  const today = todayStr();
+  $('today-line').textContent = `今天是 ${today} ♡`;
+  dateInput.value = today;
+  dateInput.max = today;
+  loadLetter(today);
+</script>
 </body>
 </html>

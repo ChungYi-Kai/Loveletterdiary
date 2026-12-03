@@ -1,2 +1,17 @@
-# ChungYi&Kai
-Love-letter-diary
+# 💌 ChungYi & Kai — Love Letter Diary
+
+一個每天自動寫一封情書的小網站。粉色、牛皮紙信封、紅色火漆印，點一下信封就能打開今天的信。
+
+## 怎麼看
+
+- `index.html` — 首頁：淺黃色牛皮紙信封 + 紅色火漆印，點一下展開今天的信，再點一下合起來；下面有按日期查找
+- `archive.html` — 過往情書：按月份分組的新到舊列表，點一封就直接在信紙上打開，也可以按日期查找
+- `letters/` — 每天一封信，一個日期一個 HTML 檔案（由 GitHub Actions 自動產生，請勿手動改）
+
+## 每天的信怎麼來
+
+`.github/workflows/daily-loveletter.yml` 每天台灣時間 00:00 自動執行，產生 `letters/YYYY-MM-DD.html` 並推上來。
+
+## 在線上看
+
+到 Settings → Pages，選擇 main 分支開啟 GitHub Pages，就可以在 `https://chungyi-kai.github.io/Loveletterdiary/` 打開。
