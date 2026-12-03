@@ -75,60 +75,67 @@
   .envelope-stage { perspective: 900px; margin-top: 26px; }
   .envelope {
     position: relative;
-    width: min(340px, 86vw);
-    height: 216px;
+    width: min(320px, 84vw);
+    height: 205px;
     margin: 0 auto;
     cursor: pointer;
     animation: bob 3.6s ease-in-out infinite;
-    filter: drop-shadow(0 14px 18px rgba(214, 51, 108, .25));
+    filter: drop-shadow(0 10px 14px rgba(214, 51, 108, .18));
   }
   @keyframes bob {
     0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
+    50%      { transform: translateY(-5px); }
   }
   .env-back {
     position: absolute; inset: 0;
-    background:
-      repeating-linear-gradient(45deg, rgba(190, 160, 90, .06) 0 6px, transparent 6px 12px),
-      linear-gradient(180deg, #f6e8c4, var(--kraft));
-    border-radius: 10px;
-    border: 1px solid #ddc48d;
+    background: linear-gradient(180deg, #f8ecd0, var(--kraft));
+    border-radius: 14px;
+    border: 1px solid #e8d5a8;
   }
   .env-flap {
     position: absolute; top: 0; left: 0; right: 0; height: 56%;
-    background: linear-gradient(180deg, #f9edca, var(--kraft-dark));
+    background: linear-gradient(180deg, #fbf0d2, #f0dfb2);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
     transform-origin: top center;
     transition: transform .55s ease;
     z-index: 3;
-    border-bottom: 1px solid #ddc48d;
+    border-radius: 14px 14px 0 0;
   }
   .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
   .env-front {
     position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
-    background: linear-gradient(180deg, #f8ecc9, #efdcae);
+    background: linear-gradient(180deg, #faf0d3, #f3e2b8);
     clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
     z-index: 2;
-    border-radius: 0 0 10px 10px;
+    border-radius: 0 0 14px 14px;
+  }
+  .env-front::after {
+    content: '♥';
+    position: absolute;
+    left: 50%; top: 60%;
+    transform: translateX(-50%);
+    color: #f7a8c4;
+    font-size: 17px;
+    opacity: .85;
   }
   /* 紅色火漆印 */
   .wax-seal {
     position: absolute;
     left: 50%; top: 78%;
     transform: translate(-50%, -50%);
-    width: 66px; height: 66px;
+    width: 56px; height: 56px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ef6a55, var(--wax) 55%, #8e1f16 100%);
     box-shadow:
       inset 0 2px 4px rgba(255, 255, 255, .45),
-      inset 0 -3px 6px rgba(0, 0, 0, .35),
-      0 4px 10px rgba(0, 0, 0, .3);
+      inset 0 -3px 6px rgba(0, 0, 0, .3),
+      0 3px 8px rgba(0, 0, 0, .25);
     display: flex; align-items: center; justify-content: center;
     color: #ffe3e0;
-    font-size: 26px;
+    font-size: 22px;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
     z-index: 4;
-    animation: seal-pulse 2.4s ease-in-out infinite;
+    animation: seal-pulse 2.8s ease-in-out infinite;
   }
   @keyframes seal-pulse {
     0%, 100% { transform: translate(-50%, -50%) scale(1); }
@@ -300,6 +307,7 @@
 
   <div>
     <button class="btn" id="toggle-btn">💌 打開今天的信</button>
+    <button class="btn secondary" id="back-today-btn" style="display:none">← 回到今天的信</button>
     <a class="btn secondary" href="archive.html">查看過往情書</a>
   </div>
 
@@ -338,6 +346,7 @@
   function loadLetter(dateStr) {
     currentDate = dateStr;
     viewing.textContent = `正在看：${dateStr} 的信`;
+    $('back-today-btn').style.display = dateStr === todayStr() ? 'none' : '';
     content.innerHTML = '<p>載入中… 💌</p>';
     fetch(`letters/${dateStr}.html`)
       .then(res => { if (!res.ok) throw new Error('Not found'); return res.text(); })
@@ -360,6 +369,12 @@
     loadLetter(v);
     setOpen(true);
     wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('back-today-btn').addEventListener('click', () => {
+    dateInput.value = todayStr();
+    loadLetter(todayStr());
+    setOpen(true);
   });
 
   // 飄落愛心

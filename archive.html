@@ -85,6 +85,14 @@
   .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 153, 200, .55); }
   .btn.secondary { background: #fff; color: var(--pink-deep); border: 1.5px solid #ffb3cd; box-shadow: none; }
   .btn.small { margin-top: 0; padding: 8px 18px; font-size: .9em; }
+  .topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    max-width: 640px;
+    margin: 12px auto 0;
+    text-align: left;
+  }
   .date-search {
     max-width: 600px;
     margin: 28px auto 0;
@@ -148,13 +156,27 @@
 
   /* ---------- 信件列表 ---------- */
   .archive { max-width: 640px; margin: 26px auto 0; text-align: left; }
-  .month-title {
-    margin: 26px 4px 10px;
+  .month-toggle {
+    width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    background: none;
+    border: none;
+    border-bottom: 2px dotted #ffb3cd;
+    padding: 6px 4px;
+    margin: 26px 0 0;
+    font: inherit;
     font-size: 1.05em;
     color: #c2185b;
-    border-bottom: 2px dotted #ffb3cd;
-    padding-bottom: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
   }
+  .month-toggle .arrow { transition: transform .3s ease; }
+  .month-sec.collapsed .arrow { transform: rotate(-90deg); }
+  .month-body { overflow: hidden; max-height: 3000px; opacity: 1; transition: max-height .5s ease, opacity .4s ease; }
+  .month-sec.collapsed .month-body { max-height: 0; opacity: 0; }
+  .collapse-controls { text-align: right; margin-top: 18px; }
+  .collapse-controls .btn { margin-left: 6px; }
   .letter-grid {
     list-style: none;
     margin: 0; padding: 0;
@@ -196,6 +218,10 @@
 </head>
 <body>
 
+  <div class="topbar">
+    <a class="btn secondary small" href="index.html">← 返回首頁</a>
+  </div>
+
   <!-- 像素愛心 / 星星模板 -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -236,6 +262,9 @@
       <div id="letter-content"></div>
       <p class="close-tip">點一下信紙可以合起來 ♡</p>
     </div>
+    <div style="margin-top:14px; text-align:center">
+      <button class="btn secondary small" id="back-list-btn">← 返回列表</button>
+    </div>
   </div>
 
   <!-- 信件列表 -->
@@ -273,6 +302,11 @@
 
   paper.addEventListener('click', () => wrap.classList.remove('open'));
 
+  $('back-list-btn').addEventListener('click', () => {
+    wrap.classList.remove('open');
+    archive.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   $('date-btn').addEventListener('click', () => {
     const v = dateInput.value;
     if (!v) return;
@@ -299,11 +333,21 @@
         (groups[key] = groups[key] || []).push(d);
       });
       const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-      Object.keys(groups).sort((a, b) => b.localeCompare(a)).forEach(month => {
-        const h = document.createElement('h2');
-        h.className = 'month-title';
-        h.textContent = `💌 ${month}`;
-        archive.appendChild(h);
+      const months = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      const controls = document.createElement('div');
+      controls.className = 'collapse-controls';
+      controls.innerHTML = '<button class="btn secondary small" id="expand-all">全部展開</button><button class="btn secondary small" id="collapse-all">全部收起</button>';
+      archive.appendChild(controls);
+      months.forEach((month, idx) => {
+        const sec = document.createElement('section');
+        sec.className = 'month-sec' + (idx === 0 ? '' : ' collapsed');
+        const toggle = document.createElement('button');
+        toggle.className = 'month-toggle';
+        toggle.innerHTML = `<span>💌 ${month}（${groups[month].length} 封）</span><span class="arrow">▾</span>`;
+        toggle.addEventListener('click', () => sec.classList.toggle('collapsed'));
+        sec.appendChild(toggle);
+        const body = document.createElement('div');
+        body.className = 'month-body';
         const ul = document.createElement('ul');
         ul.className = 'letter-grid';
         groups[month].forEach(dateStr => {
@@ -314,8 +358,12 @@
           li.addEventListener('click', () => openLetter(dateStr));
           ul.appendChild(li);
         });
-        archive.appendChild(ul);
+        body.appendChild(ul);
+        sec.appendChild(body);
+        archive.appendChild(sec);
       });
+      $('expand-all').addEventListener('click', () => document.querySelectorAll('.month-sec').forEach(s => s.classList.remove('collapsed')));
+      $('collapse-all').addEventListener('click', () => document.querySelectorAll('.month-sec').forEach(s => s.classList.add('collapsed')));
     } catch (e) {
       archive.innerHTML = '<p class="empty">載入失敗，檢查一下網路再試一次喔 💌</p>';
     }
