@@ -20,18 +20,12 @@ jobs:
 
       - name: Generate Love Letter
         run: |
-          DATE=$(date +'%Y-%m-%d')
-          FOLDER="letters"
-          FILE="$FOLDER/$DATE.html"
-
-          mkdir -p "$FOLDER"
-
-          echo "<h2>$DATE 的情書</h2>" > "$FILE"
-          echo "<p>我愛妳，今天的我依然全心全意地只想守護妳。💛</p>" >> "$FILE"
-          echo "<p>🎵 'You're Still the One' — Shania Twain</p>" >> "$FILE"
+          DATE=$(TZ=Asia/Taipei date +'%Y-%m-%d')
+          python3 .github/scripts/generate-letter.py "$DATE"
 
       - name: Commit and Push
         run: |
+          DATE=$(TZ=Asia/Taipei date +'%Y-%m-%d')
           git add letters/
-          git commit -m "Add love letter for $(date +'%Y-%m-%d')"
+          git commit -m "Add love letter for $DATE" || echo "No changes to commit"
           git push
