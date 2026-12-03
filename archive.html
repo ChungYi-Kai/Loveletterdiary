@@ -93,6 +93,14 @@
     margin: 12px auto 0;
     text-align: left;
   }
+  .days-line { margin: 8px 0 0; font-size: .9em; color: #e7548a; opacity: .9; text-align: center; }
+  .letter-nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .letter-nav .btn { margin-top: 0; }
+  .btn.faved { background: #ff5c9e; }
+  .fav-sec { max-width: 640px; margin: 26px auto 0; text-align: left; }
+  .section-title { margin: 26px 4px 10px; font-size: 1.05em; color: #c2185b; border-bottom: 2px dotted #ffb3cd; padding-bottom: 6px; }
+  .fav-star { color: #ff5c9e; display: none; }
+  .fav-star.on { display: inline; }
   .date-search {
     max-width: 600px;
     margin: 28px auto 0;
@@ -242,12 +250,14 @@
     <h1 class="fluffy">給寶寶的情書</h1>
     <p class="subtitle">ALL THE LETTERS</p>
   </div>
+  <p class="days-line" id="days-line"></p>
 
   <!-- 按日期查找 -->
   <div class="date-search">
     <h3>📅 按日期查找</h3>
     <input type="date" id="date-input" />
     <button class="btn" id="date-btn">找這天的信</button>
+    <button class="btn" id="random-btn">🎲 隨手翻一封</button>
   </div>
 
   <!-- 點開的信 -->
@@ -262,10 +272,18 @@
       <div id="letter-content"></div>
       <p class="close-tip">點一下信紙可以合起來 ♡</p>
     </div>
+    <div class="letter-nav">
+      <button class="btn secondary small" id="prev-btn">← 上一封</button>
+      <button class="btn secondary small" id="fav-btn">☆ 收藏</button>
+      <button class="btn secondary small" id="next-btn">下一封 →</button>
+    </div>
     <div style="margin-top:14px; text-align:center">
       <button class="btn secondary small" id="back-list-btn">← 返回列表</button>
     </div>
   </div>
+
+  <!-- 我的收藏 -->
+  <div class="fav-sec" id="fav-sec"></div>
 
   <!-- 信件列表 -->
   <div class="archive" id="archive">
@@ -281,6 +299,69 @@
   const wrap = $('letter-wrap'), paper = $('letter-paper'), content = $('letter-content'),
         archive = $('archive'), dateInput = $('date-input');
 
+  const FIRST_LETTER = '2025-08-06';
+  const FAV_KEY = 'loveletter-favorites';
+  let letterDates = [];
+  let currentDate = todayStr();
+  let letterListReady = Promise.resolve();
+
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveFavs(favs) { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); }
+
+  function stepDate(dateStr, dir) {
+    const d = new Date(dateStr + 'T12:00:00');
+    d.setDate(d.getDate() + dir);
+    return todayStr(d);
+  }
+  function adjacent(dateStr, dir) {
+    if (letterDates.length) {
+      const i = letterDates.indexOf(dateStr);
+      if (i !== -1) return letterDates[i + dir] || null;
+      if (dir > 0) return letterDates.find(d => d > dateStr) || null;
+      for (let j = letterDates.length - 1; j >= 0; j--) if (letterDates[j] < dateStr) return letterDates[j];
+      return null;
+    }
+    const t = stepDate(dateStr, dir);
+    if (dir > 0 && t > todayStr()) return null;
+    return t;
+  }
+  function refreshNav() {
+    $('prev-btn').style.visibility = adjacent(currentDate, -1) ? '' : 'hidden';
+    $('next-btn').style.visibility = adjacent(currentDate, 1) ? '' : 'hidden';
+    const faved = getFavs().includes(currentDate);
+    $('fav-btn').textContent = faved ? '★ 已收藏' : '☆ 收藏';
+    $('fav-btn').classList.toggle('faved', faved);
+  }
+  function updateCardStars() {
+    const favs = getFavs();
+    document.querySelectorAll('.letter-card[data-date]').forEach(card => {
+      const star = card.querySelector('.fav-star');
+      if (star) star.classList.toggle('on', favs.includes(card.dataset.date));
+    });
+  }
+  function renderFavSection() {
+    const sec = $('fav-sec');
+    const favs = getFavs().sort().reverse(); // 新到舊
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    let html = '<h2 class="section-title">⭐ 我的收藏</h2>';
+    if (!favs.length) {
+      html += '<p class="empty" style="text-align:left">還沒有收藏的信喔，看到喜歡的點一下 ☆ 就好 ♡</p>';
+    } else {
+      html += '<ul class="letter-grid">';
+      favs.forEach(dateStr => {
+        const d = new Date(dateStr + 'T12:00:00');
+        html += `<li class="letter-card" data-date="${dateStr}"><span class="env-icon">💌</span><span class="date">${dateStr}</span><br><span class="weekday">星期${weekdays[d.getDay()]}</span><span class="fav-star on"> ★</span></li>`;
+      });
+      html += '</ul>';
+    }
+    sec.innerHTML = html;
+    sec.querySelectorAll('.letter-card').forEach(card => {
+      card.addEventListener('click', () => openLetter(card.dataset.date));
+    });
+  }
+
   function todayStr(d = new Date()) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -289,6 +370,8 @@
   }
 
   function openLetter(dateStr) {
+    currentDate = dateStr;
+    refreshNav();
     content.innerHTML = '<p>載入中… 💌</p>';
     wrap.classList.add('open');
     fetch(`letters/${dateStr}.html`)
@@ -313,6 +396,33 @@
     openLetter(v);
   });
 
+  $('prev-btn').addEventListener('click', async () => {
+    await letterListReady;
+    const t = adjacent(currentDate, -1);
+    if (t) openLetter(t);
+  });
+  $('next-btn').addEventListener('click', async () => {
+    await letterListReady;
+    const t = adjacent(currentDate, 1);
+    if (t) openLetter(t);
+  });
+  $('fav-btn').addEventListener('click', () => {
+    const favs = getFavs();
+    const i = favs.indexOf(currentDate);
+    if (i === -1) favs.push(currentDate); else favs.splice(i, 1);
+    saveFavs(favs.sort());
+    refreshNav();
+    renderFavSection();
+    updateCardStars();
+  });
+  $('random-btn').addEventListener('click', async () => {
+    await letterListReady;
+    const pool = letterDates.length ? letterDates : [currentDate];
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1) { while (pick === currentDate) pick = pool[Math.floor(Math.random() * pool.length)]; }
+    openLetter(pick);
+  });
+
   // 讀取信件清單：最新在前，按月分組
   async function fetchLetterList() {
     try {
@@ -322,6 +432,7 @@
         .filter(f => f.name.endsWith('.html'))
         .map(f => f.name.replace('.html', ''))
         .sort((a, b) => b.localeCompare(a)); // 新到舊
+      letterDates = [...files].sort(); // 舊到新，供上一封 / 下一封 / 隨機用
       archive.innerHTML = '';
       if (!files.length) {
         archive.innerHTML = '<p class="empty">還沒有任何情書喔 💌</p>';
@@ -353,8 +464,9 @@
         groups[month].forEach(dateStr => {
           const li = document.createElement('li');
           li.className = 'letter-card';
+          li.dataset.date = dateStr;
           const d = new Date(dateStr + 'T12:00:00');
-          li.innerHTML = `<span class="env-icon">💌</span><span class="date">${dateStr}</span><br><span class="weekday">星期${weekdays[d.getDay()]}</span>`;
+          li.innerHTML = `<span class="env-icon">💌</span><span class="date">${dateStr}</span><br><span class="weekday">星期${weekdays[d.getDay()]}</span><span class="fav-star"> ★</span>`;
           li.addEventListener('click', () => openLetter(dateStr));
           ul.appendChild(li);
         });
@@ -364,6 +476,7 @@
       });
       $('expand-all').addEventListener('click', () => document.querySelectorAll('.month-sec').forEach(s => s.classList.remove('collapsed')));
       $('collapse-all').addEventListener('click', () => document.querySelectorAll('.month-sec').forEach(s => s.classList.add('collapsed')));
+      updateCardStars();
     } catch (e) {
       archive.innerHTML = '<p class="empty">載入失敗，檢查一下網路再試一次喔 💌</p>';
     }
@@ -387,9 +500,13 @@
 
   // 初始化
   const today = todayStr();
+  const daysCount = Math.floor((new Date(today + 'T12:00:00') - new Date(FIRST_LETTER + 'T12:00:00')) / 86400000) + 1;
+  $('days-line').textContent = `💌 從 ${FIRST_LETTER} 開始，已經寫了 ${daysCount} 天`;
   dateInput.value = today;
   dateInput.max = today;
-  fetchLetterList();
+  renderFavSection();
+  refreshNav();
+  letterListReady = fetchLetterList();
 </script>
 </body>
 </html>

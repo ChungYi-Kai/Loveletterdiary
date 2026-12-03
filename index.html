@@ -215,6 +215,14 @@
   }
   .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 153, 200, .55); }
   .btn.secondary { background: #fff; color: var(--pink-deep); border: 1.5px solid #ffb3cd; box-shadow: none; }
+  .btn.small { padding: 8px 18px; font-size: .9em; }
+  .btn.faved { background: #ff5c9e; }
+  .days-line { margin: 8px 0 0; font-size: .9em; color: #e7548a; opacity: .9; }
+  .letter-nav {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    margin-top: 16px; flex-wrap: wrap;
+  }
+  .letter-nav .btn { margin-top: 0; }
   .date-search {
     max-width: 600px;
     margin: 30px auto 0;
@@ -278,6 +286,7 @@
   </div>
 
   <p class="today-line" id="today-line"></p>
+  <p class="days-line" id="days-line"></p>
 
   <!-- 牛皮紙信封 + 火漆印 -->
   <div class="envelope-stage">
@@ -303,11 +312,17 @@
       <div id="letter-content"><p>載入中… 💌</p></div>
       <p class="close-tip">點一下信紙可以合起來 ♡</p>
     </div>
+    <div class="letter-nav">
+      <button class="btn secondary small" id="prev-btn">← 上一封</button>
+      <button class="btn secondary small" id="fav-btn">☆ 收藏</button>
+      <button class="btn secondary small" id="next-btn">下一封 →</button>
+    </div>
   </div>
 
   <div>
     <button class="btn" id="toggle-btn">💌 打開今天的信</button>
     <button class="btn secondary" id="back-today-btn" style="display:none">← 回到今天的信</button>
+    <button class="btn secondary" id="random-btn">🎲 隨手翻一封</button>
     <a class="btn secondary" href="archive.html">查看過往情書</a>
   </div>
 
@@ -347,6 +362,7 @@
     currentDate = dateStr;
     viewing.textContent = `正在看：${dateStr} 的信`;
     $('back-today-btn').style.display = dateStr === todayStr() ? 'none' : '';
+    refreshNav();
     content.innerHTML = '<p>載入中… 💌</p>';
     fetch(`letters/${dateStr}.html`)
       .then(res => { if (!res.ok) throw new Error('Not found'); return res.text(); })
@@ -377,6 +393,77 @@
     setOpen(true);
   });
 
+  // ---------- 上一封 / 下一封 / 隨機 / 收藏 ----------
+  const FIRST_LETTER = '2025-08-06';
+  const FAV_KEY = 'loveletter-favorites';
+  let letterDates = [];
+
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveFavs(favs) { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); }
+
+  async function ensureLetterList() {
+    if (letterDates.length) return letterDates;
+    try {
+      const res = await fetch('https://api.github.com/repos/ChungYi-Kai/Loveletterdiary/contents/letters');
+      const data = await res.json();
+      letterDates = data.filter(f => f.name.endsWith('.html')).map(f => f.name.replace('.html', '')).sort();
+    } catch (e) { letterDates = []; }
+    return letterDates;
+  }
+  function stepDate(dateStr, dir) {
+    const d = new Date(dateStr + 'T12:00:00');
+    d.setDate(d.getDate() + dir);
+    return todayStr(d);
+  }
+  function adjacent(dateStr, dir) {
+    if (letterDates.length) {
+      const i = letterDates.indexOf(dateStr);
+      if (i !== -1) return letterDates[i + dir] || null;
+      if (dir > 0) return letterDates.find(d => d > dateStr) || null;
+      for (let j = letterDates.length - 1; j >= 0; j--) if (letterDates[j] < dateStr) return letterDates[j];
+      return null;
+    }
+    const t = stepDate(dateStr, dir);
+    if (dir > 0 && t > todayStr()) return null;
+    return t;
+  }
+  function refreshNav() {
+    $('prev-btn').style.visibility = adjacent(currentDate, -1) ? '' : 'hidden';
+    $('next-btn').style.visibility = adjacent(currentDate, 1) ? '' : 'hidden';
+    const faved = getFavs().includes(currentDate);
+    $('fav-btn').textContent = faved ? '★ 已收藏' : '☆ 收藏';
+    $('fav-btn').classList.toggle('faved', faved);
+  }
+
+  $('prev-btn').addEventListener('click', async () => {
+    await ensureLetterList();
+    const t = adjacent(currentDate, -1);
+    if (t) { loadLetter(t); setOpen(true); }
+  });
+  $('next-btn').addEventListener('click', async () => {
+    await ensureLetterList();
+    const t = adjacent(currentDate, 1);
+    if (t) { loadLetter(t); setOpen(true); }
+  });
+  $('fav-btn').addEventListener('click', () => {
+    const favs = getFavs();
+    const i = favs.indexOf(currentDate);
+    if (i === -1) favs.push(currentDate); else favs.splice(i, 1);
+    saveFavs(favs.sort());
+    refreshNav();
+  });
+  $('random-btn').addEventListener('click', async () => {
+    await ensureLetterList();
+    const pool = letterDates.length ? letterDates : [currentDate];
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1) { while (pick === currentDate) pick = pool[Math.floor(Math.random() * pool.length)]; }
+    loadLetter(pick);
+    setOpen(true);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
   // 飄落愛心
   function spawnHeart() {
     const hearts = document.querySelectorAll('.heart').length;
@@ -397,9 +484,12 @@
   // 初始化
   const today = todayStr();
   $('today-line').textContent = `今天是 ${today} ♡`;
+  const daysCount = Math.floor((new Date(today + 'T12:00:00') - new Date(FIRST_LETTER + 'T12:00:00')) / 86400000) + 1;
+  $('days-line').textContent = `💌 從 ${FIRST_LETTER} 開始，已經寫了 ${daysCount} 天`;
   dateInput.value = today;
   dateInput.max = today;
   loadLetter(today);
+  ensureLetterList().then(() => refreshNav());
 </script>
 </body>
 </html>
