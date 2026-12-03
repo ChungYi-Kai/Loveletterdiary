@@ -10,7 +10,7 @@
 
 ## 每天的信怎麼來
 
-`.github/workflows/daily-loveletter.yml` 每天台灣時間 00:00 自動執行，產生 `letters/YYYY-MM-DD.html` 並推上來。
+`.github/workflows/daily-loveletter.yml` 每天東八區時間 00:00 自動執行，產生 `letters/YYYY-MM-DD.html` 並推上來。
 
 ## 在線上看
 
